@@ -47,6 +47,14 @@
         <div class="section-heading"><div><div class="eyebrow">STEP 1</div><h2>Import your order</h2></div><span class="step">01</span></div>
         <label for="orderText">Paste the order confirmation or item list</label>
         <textarea id="orderText" rows="6" placeholder="Paste the text from your grocery order email here…"></textarea>
+        <div class="voice-box">
+          <div><strong>Or dictate your list</strong><p class="hint">Record a voice note with the items you need to check. We'll transcribe it into the order text above.</p></div>
+          <div class="actions voice-actions">
+            <button id="recordVoiceButton" class="secondary" type="button">🎙 Record voice note</button>
+            <button id="stopVoiceButton" class="primary" type="button" disabled>Stop & transcribe</button>
+          </div>
+          <div id="voiceStatus" class="status" aria-live="polite"></div>
+        </div>
         <div class="actions">
           <button id="extractButton" class="primary" type="button">Create checklist with AI</button>
           <button id="clearOrderButton" class="secondary" type="button">Clear</button>
