@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f5">
+  <meta name="description" content="Turn grocery order confirmations into a checklist and verify deliveries with photos.">
+  <title>GroceriesCheck</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="GroceriesCheck home"><span class="brand-mark">✓</span><span>GroceriesCheck</span></a>
+      <button id="settingsButton" class="icon-button" type="button" aria-label="Settings">⚙</button>
+    </header>
+
+    <section id="setupNotice" class="notice hidden" aria-live="polite"></section>
+
+    <section id="setupPanel" class="panel setup-panel">
+      <div class="eyebrow">FIRST-TIME SETUP</div>
+      <h1>Connect your AI model</h1>
+      <p class="muted">Your key is used directly in this browser to read order details and inspect delivery photos. It is never saved by this app.</p>
+      <form id="settingsForm" class="stack">
+        <label>API base URL
+          <input id="apiBase" type="url" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" required>
+        </label>
+        <label>Model
+          <input id="modelName" type="text" value="gpt-4o-mini" placeholder="gpt-4o-mini" required>
+        </label>
+        <label>API key
+          <input id="apiKey" type="password" placeholder="Paste your API key" autocomplete="off" required>
+        </label>
+        <p class="hint">Use a vision-capable model for delivery-photo matching. Your provider must allow requests from this website (CORS).</p>
+        <button class="primary" type="submit">Save for this session</button>
+      </form>
+    </section>
+
+    <section id="appPanel" class="hidden">
+      <section class="intro">
+        <div class="eyebrow">YOUR DELIVERY, AT A GLANCE</div>
+        <h1>Make sure nothing is missing.</h1>
+        <p class="muted">Create a list from your order, then check it against photos of what arrived.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">STEP 1</div><h2>Import your order</h2></div><span class="step">01</span></div>
+        <label for="orderText">Paste the order confirmation or item list</label>
+        <textarea id="orderText" rows="6" placeholder="Paste the text from your grocery order email here…"></textarea>
+        <div class="actions">
+          <button id="extractButton" class="primary" type="button">Create checklist with AI</button>
+          <button id="clearOrderButton" class="secondary" type="button">Clear</button>
+        </div>
+        <div id="extractStatus" class="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">STEP 2</div><h2>Your checklist</h2></div><span class="step">02</span></div>
+        <div class="progress-wrap"><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><span id="progressText" class="progress-text">0 of 0 checked</span></div>
+        <ul id="itemList" class="item-list"><li class="empty-state">Your items will appear here after you import an order.</li></ul>
+        <form id="addItemForm" class="add-row">
+          <input id="newItem" type="text" placeholder="Add an item manually…" aria-label="New item">
+          <button class="secondary" type="submit">Add</button>
+        </form>
+        <div class="actions">
+          <button id="copyMissingButton" class="secondary" type="button">Copy missing items</button>
+          <button id="resetButton" class="text-button" type="button">Reset list</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><div class="eyebrow">STEP 3</div><h2>Check delivery photos</h2></div><span class="step">03</span></div>
+        <p class="muted">Add up to 8 photos. AI will only tick an item when it is extremely confident that the exact product is visible. You can always correct the checklist yourself.</p>
+        <label class="upload-box" for="deliveryPhotos"><span class="upload-icon">＋</span><strong>Choose delivery photos</strong><span class="hint">JPG, PNG or WEBP · up to 12 MB each</span></label>
+        <input id="deliveryPhotos" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+        <div id="photoPreview" class="photo-preview"></div>
+        <button id="checkPhotosButton" class="primary" type="button" disabled>Check photos with AI</button>
+        <div id="photoStatus" class="status" aria-live="polite"></div>
+      </section>
+      <footer class="footer"><span>Nothing is uploaded to an app server.</span><button id="changeSettingsButton" class="text-button" type="button">AI settings</button></footer>
+    </section>
+
+    <dialog id="settingsDialog">
+      <form id="dialogSettingsForm" class="stack">
+        <div class="section-heading"><h2>AI settings</h2><button id="closeSettings" class="icon-button" type="button" aria-label="Close">×</button></div>
+        <label>API base URL<input id="dialogApiBase" type="url" required></label>
+        <label>Model<input id="dialogModelName" type="text" required></label>
+        <label>API key<input id="dialogApiKey" type="password" autocomplete="off" placeholder="Enter key again to replace it"></label>
+        <p class="hint">The key exists only in memory until you refresh or close this tab.</p>
+        <button class="primary" type="submit">Apply settings</button>
+      </form>
+    </dialog>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>
