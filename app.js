@@ -5,6 +5,35 @@
   let model = "gpt-4o-mini";
   let items = [];
   let photos = [];
+  const KEY_STORAGE = "groceriescheck.apiKey";
+  const BASE_STORAGE = "groceriescheck.apiBase";
+  const MODEL_STORAGE = "groceriescheck.model";
+  function rememberSettings(remember) {
+    try {
+      if (remember) {
+        localStorage.setItem(KEY_STORAGE, apiKey);
+        localStorage.setItem(BASE_STORAGE, apiBase);
+        localStorage.setItem(MODEL_STORAGE, model);
+      } else {
+        localStorage.removeItem(KEY_STORAGE);
+        localStorage.removeItem(BASE_STORAGE);
+        localStorage.removeItem(MODEL_STORAGE);
+      }
+    } catch { throw new Error("Could not save settings in this browser. Check private-browsing or storage settings."); }
+  }
+  function restoreSettings() {
+    try {
+      const savedKey = localStorage.getItem(KEY_STORAGE);
+      if (!savedKey) return;
+      apiKey = savedKey;
+      apiBase = localStorage.getItem(BASE_STORAGE) || apiBase;
+      model = localStorage.getItem(MODEL_STORAGE) || model;
+      $("apiBase").value = apiBase;
+      $("modelName").value = model;
+      $("rememberApiKey").checked = true;
+      showApp();
+    } catch { /* Browser storage may be unavailable; session-only setup still works. */ }
+  }
 
   const setStatus = (id, message, error = false) => {
     const el = $(id); el.textContent = message; el.classList.toggle("error", error);
@@ -178,13 +207,13 @@
   $("settingsButton").addEventListener("click", openSettings);
   $("changeSettingsButton").addEventListener("click", openSettings);
   function openSettings() {
-    $("dialogApiBase").value = apiBase; $("dialogModelName").value = model; $("dialogApiKey").value = "";
+    $("dialogApiBase").value = apiBase; $("dialogModelName").value = model; $("dialogApiKey").value = "";\n    $("dialogRememberApiKey").checked = !!localStorage.getItem(KEY_STORAGE);
     $("settingsDialog").showModal();
   }
   $("closeSettings").addEventListener("click", () => $("settingsDialog").close());
   $("dialogSettingsForm").addEventListener("submit", e => {
     e.preventDefault();
-    try { applySettings($("dialogApiBase").value, $("dialogModelName").value, $("dialogApiKey").value); $("settingsDialog").close(); }
+    try { applySettings($("dialogApiBase").value, $("dialogModelName").value, $("dialogApiKey").value); rememberSettings($("dialogRememberApiKey").checked); $("settingsDialog").close(); }
     catch (err) { alert(err.message); }
   });
 
