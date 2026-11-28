@@ -45,16 +45,13 @@
 
       <section class="panel">
         <div class="section-heading"><div><div class="eyebrow">STEP 1</div><h2>Import your order</h2></div><span class="step">01</span></div>
-        <label for="orderText">Paste the order confirmation or item list</label>
-        <textarea id="orderText" rows="6" placeholder="Paste the text from your grocery order email here…"></textarea>
-        <div class="voice-box">
-          <div><strong>Or dictate your list</strong><p class="hint">Record a voice note with the items you need to check. We'll transcribe it into the order text above.</p></div>
-          <div class="actions voice-actions">
-            <button id="recordVoiceButton" class="secondary" type="button">🎙 Record voice note</button>
-            <button id="stopVoiceButton" class="primary" type="button" disabled>Stop & transcribe</button>
-          </div>
-          <div id="voiceStatus" class="status" aria-live="polite"></div>
+        <div class="pdf-import">
+          <label class="upload-box" for="orderPdf"><span class="upload-icon">▤</span><strong>Upload your Gmail order PDF</strong><span class="hint">In Gmail, use Print → Save as PDF. The full email can be imported at once.</span></label>
+          <input id="orderPdf" class="visually-hidden" type="file" accept="application/pdf,.pdf">
+          <div id="pdfStatus" class="status" aria-live="polite"></div>
         </div>
+        <label for="orderText">Or paste the order confirmation text</label>
+        <textarea id="orderText" rows="6" placeholder="PDF text will appear here for review, or paste the order text…"></textarea>
         <div class="actions">
           <button id="extractButton" class="primary" type="button">Create checklist with AI</button>
           <button id="clearOrderButton" class="secondary" type="button">Clear</button>
@@ -78,7 +75,15 @@
 
       <section class="panel">
         <div class="section-heading"><div><div class="eyebrow">STEP 3</div><h2>Check delivery photos</h2></div><span class="step">03</span></div>
-        <p class="muted">Add up to 8 photos. AI will only tick an item when it is extremely confident that the exact product is visible. You can always correct the checklist yourself.</p>
+        <p class="muted">Use photos or a voice note to tell AI what arrived. These inputs only check items on your imported order; they do not create the shopping list.</p>
+        <div class="voice-box">
+          <div><strong>Or dictate what arrived</strong><p class="hint">Say the products you received. GroceriesCheck will match them against your checklist.</p></div>
+          <div class="actions voice-actions">
+            <button id="recordVoiceButton" class="secondary" type="button">🎙 Record voice note</button>
+            <button id="stopVoiceButton" class="primary" type="button" disabled>Stop & check</button>
+          </div>
+          <div id="voiceStatus" class="status" aria-live="polite"></div>
+        </div>
         <label class="upload-box" for="deliveryPhotos"><span class="upload-icon">＋</span><strong>Choose delivery photos</strong><span class="hint">JPG, PNG or WEBP · up to 12 MB each</span></label>
         <input id="deliveryPhotos" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" multiple>
         <div id="photoPreview" class="photo-preview"></div>
@@ -99,6 +104,7 @@
       </form>
     </dialog>
   </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
