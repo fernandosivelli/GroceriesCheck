@@ -40,6 +40,65 @@
     if (!content) throw new Error("The model returned an empty response.");
     return content;
   }
+
+  let mediaRecorder = null;
+  let recordingStream = null;
+  let audioChunks = [];
+  async function transcribeVoiceNote(blob, mimeType) {
+    if (!apiKey) throw new Error("Add your API key in AI settings first.");
+    if (blob.size > 25 * 1024 * 1024) throw new Error("That recording is over 25 MB. Please record a shorter note.");
+    const extension = mimeType.includes("mp4") ? "mp4" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("wav") ? "wav" : "webm";
+    const form = new FormData();
+    form.append("file", new File([blob], "grocery-voice-note." + extension, {type:mimeType || "audio/webm"}));
+    form.append("model", "gpt-4o-mini-transcribe");
+    const response = await fetch(apiBase + "/audio/transcriptions", {
+      method:"POST",
+      headers:{"Authorization":"Bearer " + apiKey},
+      body:form
+    });
+    const raw = await response.text();
+    let data;
+    try { data = JSON.parse(raw); } catch { throw new Error("The transcription API returned an unreadable response (" + response.status + ")."); }
+    if (!response.ok) throw new Error(data.error?.message || "Transcription failed (" + response.status + ").");
+    if (!data.text || !data.text.trim()) throw new Error("No speech was detected. Try recording again.");
+    const existing = $("orderText").value.trim();
+    $("orderText").value = (existing ? existing + "\\n" : "") + data.text.trim();
+    setStatus("voiceStatus","Voice note transcribed. Review the text, then tap “Create checklist with AI”.");
+  }
+  $("recordVoiceButton").addEventListener("click", async () => {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      return setStatus("voiceStatus","Voice recording is not supported in this browser. Try the latest Safari or Chrome.",true);
+    }
+    try {
+      recordingStream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const mimeType = ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg;codecs=opus"].find(type => MediaRecorder.isTypeSupported(type)) || "";
+      mediaRecorder = new MediaRecorder(recordingStream, mimeType ? {mimeType} : undefined);
+      audioChunks = [];
+      mediaRecorder.addEventListener("dataavailable", event => { if (event.data.size) audioChunks.push(event.data); });
+      mediaRecorder.addEventListener("stop", async () => {
+        const blob = new Blob(audioChunks, {type:mediaRecorder.mimeType || "audio/webm"});
+        recordingStream?.getTracks().forEach(track => track.stop());
+        recordingStream = null;
+        $("recordVoiceButton").disabled = false;
+        $("stopVoiceButton").disabled = true;
+        setStatus("voiceStatus","Transcribing your voice note…");
+        try { await transcribeVoiceNote(blob, blob.type); }
+        catch(err) { setStatus("voiceStatus",err.message + (err.message.toLowerCase().includes("fetch") ? " Check that your provider supports audio transcription and browser CORS." : ""),true); }
+      });
+      mediaRecorder.start();
+      $("recordVoiceButton").disabled = true;
+      $("stopVoiceButton").disabled = false;
+      setStatus("voiceStatus","Recording… speak your grocery list, then tap “Stop & transcribe”.");
+    } catch(err) {
+      recordingStream?.getTracks().forEach(track => track.stop());
+      recordingStream = null;
+      setStatus("voiceStatus",err.name === "NotAllowedError" ? "Microphone permission was denied. Allow microphone access in your browser settings." : err.message,true);
+    }
+  });
+  $("stopVoiceButton").addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  });
+
   function parseJson(content) {
     const cleaned = content.trim().replace(/^\`\`\`(?:json)?\s*/i,"").replace(/\s*\`\`\`$/,"");
     return JSON.parse(cleaned);
