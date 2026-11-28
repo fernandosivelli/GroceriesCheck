@@ -16,8 +16,8 @@ Open `index.html` in a browser, or serve the folder with any static web server.
 ## AI configuration
 
 On first use, enter:
-- API base URL (default: `https://api.openai.com/v1`)
-- Model (default: `gpt-4o-mini`)
+- API base URL (default: `https://vibecoding-ai-api.copileo.workers.dev/v1`)
+- Model (default: `gpt-5.4-nano`)
 - Your own API key
 
 The model must support image input for delivery-photo matching. The API provider must permit browser-origin requests (CORS). The user pays their provider for API usage.
