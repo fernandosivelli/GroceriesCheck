@@ -130,8 +130,8 @@
     if (!items.length) throw new Error("Import your order PDF and create a checklist first.");
     const candidates = items.map((item,id)=>({id,name:item.name,quantity:item.quantity,checked:item.checked}));
     const content = await callModel([
-      {role:"system",content:"You are matching a spoken description of groceries that have arrived against an existing checklist. Only match items explicitly mentioned in the voice note. Do not infer or guess. Return JSON only: {\\"matches\\":[{\\"id\\":number,\\"confidence\\":number}]}. Use confidence 1 only for an unmistakable explicit match; otherwise use a lower score."},
-      {role:"user",content:"Voice note: "+transcript+"\\nChecklist: "+JSON.stringify(candidates)}
+      {role:"system",content:"You are matching a spoken description of groceries that have arrived against an existing checklist. Only match items explicitly mentioned in the voice note. Do not infer or guess. Return JSON only as an object with a matches array; each entry must contain numeric id and confidence fields. Use confidence 1 only for an unmistakable explicit match; otherwise use a lower score."},
+      {role:"user",content:"Voice note: "+transcript+"\nChecklist: "+JSON.stringify(candidates)}
     ],{json:true});
     const result=parseJson(content);
     let marked=0;
