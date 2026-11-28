@@ -207,7 +207,8 @@
   $("settingsButton").addEventListener("click", openSettings);
   $("changeSettingsButton").addEventListener("click", openSettings);
   function openSettings() {
-    $("dialogApiBase").value = apiBase; $("dialogModelName").value = model; $("dialogApiKey").value = "";\n    $("dialogRememberApiKey").checked = !!localStorage.getItem(KEY_STORAGE);
+    $("dialogApiBase").value = apiBase; $("dialogModelName").value = model; $("dialogApiKey").value = "";
+    $("dialogRememberApiKey").checked = !!localStorage.getItem(KEY_STORAGE);
     $("settingsDialog").showModal();
   }
   $("closeSettings").addEventListener("click", () => $("settingsDialog").close());
