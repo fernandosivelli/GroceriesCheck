@@ -201,7 +201,7 @@
   }
   $("settingsForm").addEventListener("submit", e => {
     e.preventDefault();
-    try { applySettings($("apiBase").value, $("modelName").value, $("apiKey").value); $("apiKey").value = ""; }
+    try { applySettings($("apiBase").value, $("modelName").value, $("apiKey").value); rememberSettings($("rememberApiKey").checked); $("apiKey").value = ""; }
     catch (err) { $("setupNotice").textContent = err.message; $("setupNotice").classList.remove("hidden"); }
   });
   $("settingsButton").addEventListener("click", openSettings);
@@ -286,4 +286,5 @@
     finally { $("checkPhotosButton").disabled = !photos.length || !items.length; }
   });
   renderItems();
+  restoreSettings();
 })();
