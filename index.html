@@ -20,7 +20,7 @@
     <section id="setupPanel" class="panel setup-panel">
       <div class="eyebrow">FIRST-TIME SETUP</div>
       <h1>Connect your AI model</h1>
-      <p class="muted">Your key is used directly in this browser to read order details and inspect delivery photos. It is never saved by this app.</p>
+      <p class="muted">Your key is used directly in this browser to read order details and inspect delivery photos.</p>
       <form id="settingsForm" class="stack">
         <label>API base URL
           <input id="apiBase" type="url" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" required>
@@ -31,8 +31,9 @@
         <label>API key
           <input id="apiKey" type="password" placeholder="Paste your API key" autocomplete="off" required>
         </label>
-        <p class="hint">Use a vision-capable model for delivery-photo matching. Your provider must allow requests from this website (CORS).</p>
-        <button class="primary" type="submit">Save for this session</button>
+        <label class="remember-option"><input id="rememberApiKey" type="checkbox"> Remember API key on this browser</label>
+        <p class="hint">If enabled, the key is stored in this browser on this device. Only enable this on a device you trust. Use a vision-capable model for delivery-photo matching; your provider must allow browser requests (CORS).</p>
+        <button class="primary" type="submit">Connect</button>
       </form>
     </section>
 
@@ -99,7 +100,8 @@
         <label>API base URL<input id="dialogApiBase" type="url" required></label>
         <label>Model<input id="dialogModelName" type="text" required></label>
         <label>API key<input id="dialogApiKey" type="password" autocomplete="off" placeholder="Enter key again to replace it"></label>
-        <p class="hint">The key exists only in memory until you refresh or close this tab.</p>
+        <label class="remember-option"><input id="dialogRememberApiKey" type="checkbox"> Remember API key on this browser</label>
+        <p class="hint">When enabled, your key is stored in this browser on this device. Anyone with access to this browser profile may be able to use it.</p>
         <button class="primary" type="submit">Apply settings</button>
       </form>
     </dialog>
