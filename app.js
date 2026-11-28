@@ -61,9 +61,7 @@
     try { data = JSON.parse(raw); } catch { throw new Error("The transcription API returned an unreadable response (" + response.status + ")."); }
     if (!response.ok) throw new Error(data.error?.message || "Transcription failed (" + response.status + ").");
     if (!data.text || !data.text.trim()) throw new Error("No speech was detected. Try recording again.");
-    const existing = $("orderText").value.trim();
-    $("orderText").value = (existing ? existing + "\\n" : "") + data.text.trim();
-    setStatus("voiceStatus","Voice note transcribed. Review the text, then tap “Create checklist with AI”.");
+    await checkVoiceItems(data.text.trim());
   }
   $("recordVoiceButton").addEventListener("click", async () => {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
@@ -97,6 +95,60 @@
   });
   $("stopVoiceButton").addEventListener("click", () => {
     if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  });
+
+  async function checkVoiceItems(transcript) {
+    if (!items.length) throw new Error("Import your order PDF and create a checklist first.");
+    const candidates = items.map((item,id)=>({id,name:item.name,quantity:item.quantity,checked:item.checked}));
+    const content = await callModel([
+      {role:"system",content:"You are matching a spoken description of groceries that have arrived against an existing checklist. Only match items explicitly mentioned in the voice note. Do not infer or guess. Return JSON only: {\\"matches\\":[{\\"id\\":number,\\"confidence\\":number}]}. Use confidence 1 only for an unmistakable explicit match; otherwise use a lower score."},
+      {role:"user",content:"Voice note: "+transcript+"\\nChecklist: "+JSON.stringify(candidates)}
+    ],{json:true});
+    const result=parseJson(content);
+    let marked=0;
+    for (const match of (Array.isArray(result.matches)?result.matches:[])) {
+      const index=Number(match.id);
+      if (Number.isInteger(index) && candidates[index] && Number(match.confidence)>=0.98 && !items[index].checked) {
+        items[index].checked=true; marked++;
+      }
+    }
+    renderItems();
+    setStatus("voiceStatus",marked ? marked+" item(s) marked as received from your voice note. Please review the list." : "No items were clear enough to mark. You can check items manually.");
+  }
+
+  async function importOrderPdf(file) {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) throw new Error("Please choose a PDF file.");
+    if (file.size > 25*1024*1024) throw new Error("PDF is over 25 MB. Please use a smaller file.");
+    if (!window.pdfjsLib) throw new Error("The PDF reader could not load. Check your internet connection and refresh the page.");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    setStatus("pdfStatus","Reading your PDF…");
+    const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    if (pdf.numPages > 100) throw new Error("This PDF has more than 100 pages. Please split it into smaller files.");
+    const pages=[];
+    for (let pageNo=1; pageNo<=pdf.numPages; pageNo++) {
+      const page=await pdf.getPage(pageNo);
+      const content=await page.getTextContent();
+      const lines=[];
+      let lastY=null;
+      for (const token of content.items) {
+        if (!token.str) continue;
+        const y=token.transform?.[5];
+        if (lastY!==null && y!==undefined && Math.abs(y-lastY)>3) lines.push("\\n");
+        lines.push(token.str);
+        lines.push(" ");
+        if (y!==undefined) lastY=y;
+      }
+      pages.push(lines.join(""));
+    }
+    const extracted=pages.join("\\n\\n").trim();
+    if (extracted.length<30) throw new Error("No selectable text was found in this PDF. Please use Gmail's Print → Save as PDF option, rather than a scanned/image-only PDF.");
+    $("orderText").value=extracted;
+    setStatus("pdfStatus","PDF imported ("+pdf.numPages+" page"+(pdf.numPages===1?"":"s")+"). Review the text below, then create your checklist.");
+  }
+  $("orderPdf").addEventListener("change", async e => {
+    try { await importOrderPdf(e.target.files?.[0]); }
+    catch(err) { setStatus("pdfStatus",err.message,true); }
   });
 
   function parseJson(content) {
