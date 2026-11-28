@@ -1,7 +1,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   let apiKey = "";
-  let apiBase = "https://api.openai.com/v1";
+  let apiBase = "https://vibecoding-ai-api.copileo.workers.dev/v1";
   let model = "gpt-4o-mini";
   let items = [];
   let photos = [];
@@ -27,6 +27,10 @@
       if (!savedKey) return;
       apiKey = savedKey;
       apiBase = localStorage.getItem(BASE_STORAGE) || apiBase;
+      if (apiBase === "https://vibecoding-ai-api.copileo.workers.dev") {
+        apiBase += "/v1";
+        localStorage.setItem(BASE_STORAGE, apiBase);
+      }
       model = localStorage.getItem(MODEL_STORAGE) || model;
       $("apiBase").value = apiBase;
       $("modelName").value = model;
